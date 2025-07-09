@@ -2,8 +2,8 @@ use alloc::vec::Vec;
 use core::borrow::Borrow;
 
 use super::{
-    EmptySubtreeRoots, InnerNodeInfo, MerkleError, MerklePath, MerkleTree, NodeIndex,
-    PartialMerkleTree, RootPath, Rpo256, SimpleSmt, Smt, ValuePath, Word, mmr::Mmr,
+    EmptySubtreeRoots, InnerNodeInfo, InnerNodeIterable, MerkleError, MerklePath, NodeIndex,
+    RootPath, Rpo256, ValuePath, Word,
 };
 use crate::{
     Map,
@@ -33,7 +33,7 @@ pub struct StoreNode {
 ///
 /// ```rust
 /// # use miden_crypto::{ZERO, Felt, Word};
-/// # use miden_crypto::merkle::{NodeIndex, MerkleStore, MerkleTree};
+/// # use miden_crypto::merkle::{NodeIndex, MerkleStore, MerkleTree, InnerNodeIterable};
 /// # use miden_crypto::hash::rpo::Rpo256;
 /// # const fn int_to_node(value: u64) -> Word {
 /// #     Word::new([Felt::new(value), ZERO, ZERO, ZERO])
@@ -106,6 +106,13 @@ impl MerkleStore {
         // pre-populate the store with the empty hashes
         let nodes = empty_hashes().collect();
         MerkleStore { nodes }
+    }
+
+    /// Creates a [`MerkleStore`] from any source that can be iterated
+    /// over as a collection of inner nodes.
+    pub fn from_inner_nodes(source: &impl InnerNodeIterable) -> Self {
+        let nodes = combine_nodes_with_empty_hashes(source.inner_nodes()).collect();
+        Self { nodes }
     }
 
     // PUBLIC ACCESSORS
@@ -477,38 +484,10 @@ impl MerkleStore {
 // CONVERSIONS
 // ================================================================================================
 
-impl From<&MerkleTree> for MerkleStore {
-    fn from(value: &MerkleTree) -> Self {
-        let nodes = combine_nodes_with_empty_hashes(value.inner_nodes()).collect();
-        Self { nodes }
-    }
-}
-
-impl<const DEPTH: u8> From<&SimpleSmt<DEPTH>> for MerkleStore {
-    fn from(value: &SimpleSmt<DEPTH>) -> Self {
-        let nodes = combine_nodes_with_empty_hashes(value.inner_nodes()).collect();
-        Self { nodes }
-    }
-}
-
-impl From<&Smt> for MerkleStore {
-    fn from(value: &Smt) -> Self {
-        let nodes = combine_nodes_with_empty_hashes(value.inner_nodes()).collect();
-        Self { nodes }
-    }
-}
-
-impl From<&Mmr> for MerkleStore {
-    fn from(value: &Mmr) -> Self {
-        let nodes = combine_nodes_with_empty_hashes(value.inner_nodes()).collect();
-        Self { nodes }
-    }
-}
-
-impl From<&PartialMerkleTree> for MerkleStore {
-    fn from(value: &PartialMerkleTree) -> Self {
-        let nodes = combine_nodes_with_empty_hashes(value.inner_nodes()).collect();
-        Self { nodes }
+/// Extension trait to create a [`MerkleStore`] from any [`InnerNodeIterable`].
+pub trait ToMerkleStore: InnerNodeIterable + Sized {
+    fn to_merkle_store(&self) -> MerkleStore {
+        MerkleStore::from_inner_nodes(self)
     }
 }
 

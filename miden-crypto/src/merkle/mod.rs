@@ -33,7 +33,7 @@ mod mmr;
 pub use mmr::{Forest, InOrderIndex, Mmr, MmrDelta, MmrError, MmrPeaks, MmrProof, PartialMmr};
 
 mod store;
-pub use store::{MerkleStore, StoreNode};
+pub use store::{MerkleStore, StoreNode, ToMerkleStore};
 
 mod node;
 pub use node::InnerNodeInfo;
@@ -48,6 +48,11 @@ impl<const DEPTH: u8> Display for LeafIndex<DEPTH> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "DEPTH={}, value={}", DEPTH, self.value())
     }
+}
+
+pub trait InnerNodeIterable {
+    /// Returns an iterator over the inner nodes by borrowing the structure.
+    fn inner_nodes(&self) -> impl Iterator<Item = InnerNodeInfo>;
 }
 
 // HELPER FUNCTIONS

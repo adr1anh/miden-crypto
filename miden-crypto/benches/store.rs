@@ -32,7 +32,7 @@ fn get_empty_leaf_simplesmt(c: &mut Criterion) {
     // both SMT and the store are pre-populated with empty hashes, accessing these values is what is
     // being benchmarked here, so no values are inserted into the backends
     let smt = SimpleSmt::<DEPTH>::new().unwrap();
-    let store = MerkleStore::from(&smt);
+    let store = MerkleStore::from_inner_nodes(&smt);
     let root = smt.root();
 
     group.bench_function(BenchmarkId::new("SimpleSmt", DEPTH), |b| {
@@ -63,7 +63,7 @@ fn get_leaf_merkletree(c: &mut Criterion) {
         let leaves = &random_data[..size];
 
         let mtree = MerkleTree::new(leaves).unwrap();
-        let store = MerkleStore::from(&mtree);
+        let store = MerkleStore::from_inner_nodes(&mtree);
         let depth = mtree.depth();
         let root = mtree.root();
         let size_u64 = size as u64;
@@ -102,7 +102,7 @@ fn get_leaf_simplesmt(c: &mut Criterion) {
             .map(|(c, &v)| (c.try_into().unwrap(), v))
             .collect::<Vec<(u64, Word)>>();
         let smt = SimpleSmt::<SMT_MAX_DEPTH>::with_leaves(smt_leaves.clone()).unwrap();
-        let store = MerkleStore::from(&smt);
+        let store = MerkleStore::from_inner_nodes(&smt);
         let root = smt.root();
         let size_u64 = size as u64;
 
@@ -134,7 +134,7 @@ fn get_node_of_empty_simplesmt(c: &mut Criterion) {
     // of these values is what is being benchmarked here, so no values are inserted into the
     // backends.
     let smt = SimpleSmt::<DEPTH>::new().unwrap();
-    let store = MerkleStore::from(&smt);
+    let store = MerkleStore::from_inner_nodes(&smt);
     let root = smt.root();
     let half_depth = DEPTH / 2;
     let half_size = 2_u64.pow(half_depth as u32);
@@ -168,7 +168,7 @@ fn get_node_merkletree(c: &mut Criterion) {
         let leaves = &random_data[..size];
 
         let mtree = MerkleTree::new(leaves).unwrap();
-        let store = MerkleStore::from(&mtree);
+        let store = MerkleStore::from_inner_nodes(&mtree);
         let root = mtree.root();
         let half_depth = mtree.depth() / 2;
         let half_size = 2_u64.pow(half_depth as u32);
@@ -208,7 +208,7 @@ fn get_node_simplesmt(c: &mut Criterion) {
             .map(|(c, &v)| (c.try_into().unwrap(), v))
             .collect::<Vec<(u64, Word)>>();
         let smt = SimpleSmt::<SMT_MAX_DEPTH>::with_leaves(smt_leaves.clone()).unwrap();
-        let store = MerkleStore::from(&smt);
+        let store = MerkleStore::from_inner_nodes(&smt);
         let root = smt.root();
         let half_depth = SMT_MAX_DEPTH / 2;
         let half_size = 2_u64.pow(half_depth as u32);
@@ -242,7 +242,7 @@ fn get_leaf_path_merkletree(c: &mut Criterion) {
         let leaves = &random_data[..size];
 
         let mtree = MerkleTree::new(leaves).unwrap();
-        let store = MerkleStore::from(&mtree);
+        let store = MerkleStore::from_inner_nodes(&mtree);
         let depth = mtree.depth();
         let root = mtree.root();
         let size_u64 = size as u64;
@@ -281,7 +281,7 @@ fn get_leaf_path_simplesmt(c: &mut Criterion) {
             .map(|(c, &v)| (c.try_into().unwrap(), v))
             .collect::<Vec<(u64, Word)>>();
         let smt = SimpleSmt::<SMT_MAX_DEPTH>::with_leaves(smt_leaves.clone()).unwrap();
-        let store = MerkleStore::from(&smt);
+        let store = MerkleStore::from_inner_nodes(&smt);
         let root = smt.root();
         let size_u64 = size as u64;
 
@@ -328,7 +328,7 @@ fn new(c: &mut Criterion) {
                 || leaves,
                 |l| {
                     let mtree = MerkleTree::new(l).unwrap();
-                    black_box(MerkleStore::from(&mtree));
+                    black_box(MerkleStore::from_inner_nodes(&mtree));
                 },
                 BatchSize::SmallInput,
             )
@@ -359,7 +359,7 @@ fn new(c: &mut Criterion) {
                 },
                 |l| {
                     let smt = SimpleSmt::<SMT_MAX_DEPTH>::with_leaves(l).unwrap();
-                    black_box(MerkleStore::from(&smt));
+                    black_box(MerkleStore::from_inner_nodes(&smt));
                 },
                 BatchSize::SmallInput,
             )
@@ -378,7 +378,7 @@ fn update_leaf_merkletree(c: &mut Criterion) {
         let leaves = &random_data[..size];
 
         let mut mtree = MerkleTree::new(leaves).unwrap();
-        let mut store = MerkleStore::from(&mtree);
+        let mut store = MerkleStore::from_inner_nodes(&mtree);
         let depth = mtree.depth();
         let root = mtree.root();
         let size_u64 = size as u64;
@@ -424,7 +424,7 @@ fn update_leaf_simplesmt(c: &mut Criterion) {
             .map(|(c, &v)| (c.try_into().unwrap(), v))
             .collect::<Vec<(u64, Word)>>();
         let mut smt = SimpleSmt::<SMT_MAX_DEPTH>::with_leaves(smt_leaves.clone()).unwrap();
-        let mut store = MerkleStore::from(&smt);
+        let mut store = MerkleStore::from_inner_nodes(&smt);
         let root = smt.root();
         let size_u64 = size as u64;
 

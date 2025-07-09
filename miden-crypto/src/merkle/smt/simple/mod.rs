@@ -1,9 +1,9 @@
 use alloc::collections::BTreeSet;
 
 use super::{
-    super::ValuePath, EMPTY_WORD, EmptySubtreeRoots, InnerNode, InnerNodeInfo, InnerNodes,
-    LeafIndex, MerkleError, MerklePath, MutationSet, NodeIndex, SMT_MAX_DEPTH, SMT_MIN_DEPTH,
-    SparseMerkleTree, Word,
+    super::ValuePath, EMPTY_WORD, EmptySubtreeRoots, InnerNode, InnerNodeInfo, InnerNodeIterable,
+    InnerNodes, LeafIndex, MerkleError, MerklePath, MutationSet, NodeIndex, SMT_MAX_DEPTH,
+    SMT_MIN_DEPTH, SparseMerkleTree, Word,
 };
 use crate::merkle::{SparseMerklePath, SparseValuePath};
 
@@ -195,15 +195,6 @@ impl<const DEPTH: u8> SimpleSmt<DEPTH> {
         self.leaves.iter().map(|(i, w)| (*i, w))
     }
 
-    /// Returns an iterator over the inner nodes of this [SimpleSmt].
-    pub fn inner_nodes(&self) -> impl Iterator<Item = InnerNodeInfo> + '_ {
-        self.inner_nodes.values().map(|e| InnerNodeInfo {
-            value: e.hash(),
-            left: e.left,
-            right: e.right,
-        })
-    }
-
     // STATE MUTATORS
     // --------------------------------------------------------------------------------------------
 
@@ -334,6 +325,17 @@ impl<const DEPTH: u8> SimpleSmt<DEPTH> {
         self.recompute_nodes_from_index_to_root(subtree_root_index, subtree.root);
 
         Ok(self.root)
+    }
+}
+
+impl<const DEPTH: u8> InnerNodeIterable for SimpleSmt<DEPTH> {
+    /// Returns an iterator over the inner nodes of this [SimpleSmt].
+    fn inner_nodes(&self) -> impl Iterator<Item = InnerNodeInfo> {
+        self.inner_nodes.values().map(|e| InnerNodeInfo {
+            value: e.hash(),
+            left: e.left,
+            right: e.right,
+        })
     }
 }
 
